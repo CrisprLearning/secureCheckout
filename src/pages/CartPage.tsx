@@ -837,15 +837,26 @@ export function CartPage() {
           </button>
           {!canPay && !busy && !pricing && (
             <p id="pay-hint" className="pay-hint">
-              {!student
-                ? t.pay.hintLogin
-                : unchosen
-                  ? t.pay.hintOption(optionLabel(unchosen.name).toLowerCase(), unchosen.line.title)
-                  : !billingDone
-                    ? t.pay.hintBilling
-                    : !agreed
-                      ? t.pay.hintAgree
-                      : t.pay.hintBilling}
+              {!student ? (
+                t.pay.hintLogin
+              ) : priceFailed && !summary ? (
+                // The server could not price the cart, so there is no total to pay yet. Say so, rather than
+                // pointing at an address that is already filled in, and let the student ask again.
+                <>
+                  {t.pay.hintPrice}{' '}
+                  <button type="button" className="text-btn" onClick={() => void revalidate()}>
+                    {t.pay.priceRetry}
+                  </button>
+                </>
+              ) : unchosen ? (
+                t.pay.hintOption(optionLabel(unchosen.name).toLowerCase(), unchosen.line.title)
+              ) : !billingDone ? (
+                t.pay.hintBilling
+              ) : !agreed ? (
+                t.pay.hintAgree
+              ) : (
+                t.pay.hintBilling
+              )}
             </p>
           )}
         </div>

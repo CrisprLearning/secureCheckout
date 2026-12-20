@@ -11,6 +11,12 @@ import { SHARED_LOGIN_DOMAIN } from '../config'
 const TOKEN_COOKIE = 'crispriteUserToken'
 const DAYS = 7
 
+// Some in-app browsers (YouTube's on Android, for one) drop cookies that a page writes. The token is then also
+// kept here, for this page view, so a student who logs in can still be priced and pay. Without it, the login
+// seemed to work but every later call went out with no token, the server refused to price the cart, and the
+// Pay button never turned on.
+let memoryToken = ''
+
 const onSharedDomain = (): boolean =>
   SHARED_LOGIN_DOMAIN !== null && window.location.hostname.endsWith(SHARED_LOGIN_DOMAIN.replace(/^\./, ''))
 
@@ -50,16 +56,18 @@ function adoptSharedLogin() {
 adoptSharedLogin()
 
 export function getToken(): string {
-  return readAll()[0] ?? ''
+  return readAll()[0] ?? memoryToken
 }
 
 export function setToken(token: string) {
+  memoryToken = token
   const shared = onSharedDomain()
   if (shared) expire(false)
   write(token, shared)
 }
 
 export function clearToken() {
+  memoryToken = ''
   expire(false)
   if (onSharedDomain()) expire(true)
 }

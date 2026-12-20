@@ -135,6 +135,8 @@ export const t = {
     hintOption: (option: string, title: string) => `Please choose a ${option} for ${title} to proceed.`,
     hintBilling: 'Please add your billing address to proceed.',
     hintAgree: 'Please tick the box to agree to the terms and proceed.',
+    hintPrice: 'We could not work out your total.',
+    priceRetry: 'Try again',
     verifying: 'Confirming your payment',
     cancelledReason: 'the payment was cancelled before it was completed',
     notInitiated: 'Something went wrong, payment was not initiated',
