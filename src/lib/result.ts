@@ -2,6 +2,7 @@
 // The live APIs have no "get my order" call, so this record is the only source for that screen.
 
 import type { CartLine, Summary } from '../api/types'
+import { getItem, setItem } from './storage'
 
 export interface PaymentRecord {
   /** `unconfirmed`: Razorpay reported success but the server could not confirm it. */
@@ -23,16 +24,13 @@ export interface PaymentRecord {
 const KEY = 'crispr-payment-result'
 
 export function saveResult(record: PaymentRecord) {
-  try {
-    sessionStorage.setItem(KEY, JSON.stringify(record))
-  } catch {
-    // Storage blocked: the result screen then relies on the navigation state alone.
-  }
+  // With storage blocked, src/lib/storage.ts keeps it in memory, which the result screen in the same page view can read.
+  setItem('session', KEY, JSON.stringify(record))
 }
 
 export function loadResult(): PaymentRecord | null {
   try {
-    const raw = sessionStorage.getItem(KEY)
+    const raw = getItem('session', KEY)
     return raw ? (JSON.parse(raw) as PaymentRecord) : null
   } catch {
     return null

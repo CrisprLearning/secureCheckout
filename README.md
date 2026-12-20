@@ -60,6 +60,10 @@ Notes on behaviour:
   to the cart also writes the number of items to the `crisprCartCount` cookie on `.crisprlearning.com`
   (`publishCartCount` in `src/lib/cart.ts`). Copies count: two of one book is 2. An empty cart, or a completed
   purchase, removes the cookie. The main site reads it to badge its cart icon.
+- **Blocked storage.** Some in-app browsers (YouTube's on Android, for one) open pages in a WebView with
+  `localStorage` and `sessionStorage` switched off. `src/lib/storage.ts` then keeps the cart, the terms tick and
+  the payment result in memory, so they last for the page view. Login, Razorpay and the result screen all run
+  in that one page view, so the buyer can still pay; the cart is lost only if they reload or close the page.
 - **Add to cart from the main site.** An Add to Cart button on `crisprlearning.com` loads
   `/bridge.html?addItem={code}` in a hidden frame. The bridge adds the item as `/cart?addItem=` does and posts the
   result to the main site (`{ source: 'crispr-checkout', type: 'cart-add', ok, title, added, count }`), which shows

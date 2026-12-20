@@ -41,6 +41,7 @@ import type { PincodeData } from '../lib/pincodes'
 import { openRazorpay } from '../lib/razorpay'
 import { saveResult } from '../lib/result'
 import type { PaymentRecord } from '../lib/result'
+import { getItem, removeItem, setItem } from '../lib/storage'
 import { useSession } from '../session'
 import { t } from '../strings'
 
@@ -119,20 +120,12 @@ export function CartPage() {
   const [clearing, setClearing] = useState(false)
   // The tick beside the terms. Kept for the tab, so "Retry Payment" does not ask for it again.
   const [agreed, setAgreed] = useState(() => {
-    try {
-      return sessionStorage.getItem(AGREED_KEY) === '1'
-    } catch {
-      return false
-    }
+    return getItem('session', AGREED_KEY) === '1'
   })
   function agree(yes: boolean) {
     setAgreed(yes)
-    try {
-      if (yes) sessionStorage.setItem(AGREED_KEY, '1')
-      else sessionStorage.removeItem(AGREED_KEY)
-    } catch {
-      // Storage blocked: the tick lasts for this page view.
-    }
+    if (yes) setItem('session', AGREED_KEY, '1')
+    else removeItem('session', AGREED_KEY)
   }
   // Courses and test series in the cart that this candidate has already bought.
   const [owned, setOwned] = useState<CartLine[]>([])

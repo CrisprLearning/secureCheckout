@@ -1,9 +1,11 @@
-// Shopping cart kept in localStorage, the same way the candidate portal's checkout keeps it.
+// Shopping cart kept in localStorage, the same way the candidate portal's checkout keeps it (in memory for the
+// page view when the browser blocks storage, as some in-app browsers do; see src/lib/storage.ts).
 // It can hold several items. Courses and test series are limited to one each; books and merchandise can have several copies.
 // The server checks every stored price against its catalogue before it prices or charges anything.
 
 import type { CartLine, CatalogItem, Summary } from '../api/types'
 import { CART_COUNT_COOKIE, CART_COUNT_DOMAIN } from '../config'
+import { getItem, removeItem, setItem } from './storage'
 
 /** What an item code in a link may look like (/cart?addItem=CB001). Anything else is not looked up. */
 export const ITEM_ID = /^[A-Za-z0-9_-]{1,32}$/
@@ -13,21 +15,10 @@ const CODE_KEY = 'crisprCartDiscountCode'
 // Pay & Join invites, by course code: { "NEET27": "<token from the link>" }.
 const INVITES_KEY = 'crisprCartInvites'
 
-function read(key: string): string {
-  try {
-    return localStorage.getItem(key) ?? ''
-  } catch {
-    return ''
-  }
-}
-
-function write(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // Storage blocked: the cart lasts for this page view only.
-  }
-}
+// When the browser blocks storage (some in-app browsers do), src/lib/storage.ts keeps the cart in memory,
+// so it lasts for this page view instead of vanishing the moment it is written.
+const read = (key: string): string => getItem('local', key) ?? ''
+const write = (key: string, value: string) => setItem('local', key, value)
 
 /** How many things are in the cart: every copy of a book or merchandise item counts. */
 export const cartCount = (lines: CartLine[]) =>
@@ -245,12 +236,8 @@ export function inviteTokenFor(lines: CartLine[]): string {
 }
 
 export function clearCheckoutData() {
-  try {
-    localStorage.removeItem(CART_KEY)
-    localStorage.removeItem(CODE_KEY)
-    localStorage.removeItem(INVITES_KEY)
-  } catch {
-    // Nothing to clear.
-  }
+  removeItem('local', CART_KEY)
+  removeItem('local', CODE_KEY)
+  removeItem('local', INVITES_KEY)
   publishCartCount([])
 }

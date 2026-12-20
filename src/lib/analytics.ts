@@ -1,6 +1,8 @@
 // GA4 events. They carry item IDs, types and amounts only, never personal data.
 // Events go to window.dataLayer; they are picked up once a GA4 / Tag Manager snippet is added to index.html.
 
+import { getItem, setItem } from './storage'
+
 type EventName =
   | 'view_cart'
   | 'portal_handoff'
@@ -32,11 +34,7 @@ export function track(event: EventName, params: EventParams = {}) {
 /** Fires `purchase` at most once per order in this browser (AC-16). */
 export function trackPurchaseOnce(orderNumber: string, params: EventParams) {
   const key = `crispr-purchase-${orderNumber}`
-  try {
-    if (localStorage.getItem(key)) return
-    localStorage.setItem(key, '1')
-  } catch {
-    // Storage unavailable: fall through and send once for this page view.
-  }
+  if (getItem('local', key)) return
+  setItem('local', key, '1')
   track('purchase', { ...params, transaction_id: orderNumber })
 }
