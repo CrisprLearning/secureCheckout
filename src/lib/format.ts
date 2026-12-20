@@ -6,11 +6,11 @@ export function formatINR(paise: number): string {
   return `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-/** "98XX5XX210", as the portal masks a number on the passcode step. */
-export function maskMobile(mobile: string): string {
+/** "+91 98XXXXXX10": the first two and last two digits, as the portal masks a number on the passcode step. */
+export function maskMobile(countryCode: string, mobile: string): string {
   const d = mobile.split('')
-  for (const i of [2, 3, 5, 6]) d[i] = 'X'
-  return d.join('')
+  for (let i = 2; i < d.length - 2; i += 1) d[i] = 'X'
+  return `${countryCode} ${d.join('')}`
 }
 
 export function formatDate(iso: string): string {
@@ -23,7 +23,6 @@ export function errorMessage(err: unknown): string {
   return t.errors.generic
 }
 
-export const isMobile = (v: string) => /^[6-9]\d{9}$/.test(v)
 // Indian PIN codes are 6 digits and the first two name a postal circle. These are the prefixes India Post
 // has not assigned: 00-10, 29, 35, 54, 55 and 86-89 (90-99 are the Army Postal Service).
 const UNUSED_PIN_PREFIXES = new Set(['10', '29', '35', '54', '55', '86', '87', '88', '89'])

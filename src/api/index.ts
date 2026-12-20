@@ -107,14 +107,17 @@ export const api = {
     return /^(data:image\/|https:\/\/)/.test(photo) ? photo : ''
   },
 
-  /** Sends the one-time passcode by SMS. The returned key must accompany the passcode. */
-  async requestOtp(mobile: string): Promise<{ key: string; message?: string }> {
-    const res = await call('/user/authenticate.php', { auth: false, body: { username: mobile } })
+  /**
+   * Sends the one-time passcode: by SMS to an Indian number, on WhatsApp to the others. The returned key must
+   * accompany the passcode. countryCode is the digits without "+" ("91"), as the candidate portal sends it.
+   */
+  async requestOtp(mobile: string, countryCode: string): Promise<{ key: string; message?: string }> {
+    const res = await call('/user/authenticate.php', { auth: false, body: { username: mobile, countryCode } })
     return { key: clean(res.data), message: text(res.message) }
   },
 
-  async verifyOtp(mobile: string, passcode: string, key: string): Promise<Student> {
-    const res = await call('/user/login.php', { auth: false, body: { username: mobile, passcode, key } })
+  async verifyOtp(mobile: string, countryCode: string, passcode: string, key: string): Promise<Student> {
+    const res = await call('/user/login.php', { auth: false, body: { username: mobile, countryCode, passcode, key } })
     const token = clean(res.data)
     if (!token) throw new ApiError('server')
     setToken(token)

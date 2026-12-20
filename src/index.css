@@ -90,10 +90,35 @@ body { margin: 0; background: var(--bg); }
 }
 .cp-checkout .input-group:focus-within { border-color: var(--teal); }
 .cp-checkout .input-group input { border: none; border-radius: 0; margin: 0; padding: 15px 14px; font-size: 17px; flex: 1; min-width: 0; }
-.cp-checkout .input-group div {
-  display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 14px; min-width: 88px;
-  background: var(--brand-soft); color: var(--brand); font-weight: 700; border-right: 1.5px solid var(--line); white-space: nowrap;
+
+/* Country code picker, the prefix of the mobile number: the candidate portal's, in this site's colours */
+.cp-checkout .phone { position: relative; }
+.cp-checkout .cc-select { display: flex; }
+.cp-checkout .cc-trigger {
+  display: flex; align-items: center; gap: 6px; padding: 0 10px 0 14px; margin: 0; border: none; border-radius: 0;
+  border-right: 1.5px solid var(--line); background: var(--brand-soft); color: var(--brand); font: inherit; font-weight: 700;
+  font-size: 16px; cursor: pointer; outline: none; white-space: nowrap; transition: background .15s;
 }
+.cp-checkout .cc-trigger:hover, .cp-checkout .cc-select.is-open .cc-trigger { background: #c9e5ea; }
+.cp-checkout .cc-trigger:focus-visible { box-shadow: inset 0 0 0 2px var(--teal); }
+.cp-checkout .cc-flag { font-size: 20px; line-height: 1; }
+.cp-checkout .cc-code { font-variant-numeric: tabular-nums; }
+.cp-checkout .cc-caret { color: var(--muted); transition: transform .18s; }
+.cp-checkout .cc-select.is-open .cc-caret { transform: rotate(180deg); }
+.cp-checkout .cc-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% - 6px); z-index: 60; margin: 0; padding: 6px; list-style: none;
+  background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 44px rgba(0, 95, 115, 0.18);
+  max-height: min(50vh, 320px); overflow-y: auto; scroll-margin: 20px; animation: cc-pop .16s ease-out;
+}
+.cp-checkout .cc-option { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; cursor: pointer; font-size: 15px; }
+.cp-checkout .cc-option.is-active { background: var(--panel-soft); }
+.cp-checkout .cc-option.is-selected { background: var(--brand-soft); }
+.cp-checkout .cc-name { flex: 1; min-width: 0; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-checkout .cc-option.is-selected .cc-name { font-weight: 800; color: var(--brand-deep); }
+.cp-checkout .cc-option .cc-code { color: var(--muted); font-weight: 700; font-size: 14px; }
+.cp-checkout .cc-check { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; color: #fff; }
+.cp-checkout .cc-option.is-selected .cc-check { background: var(--brand); }
+@keyframes cc-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
 /* OTP boxes */
 .cp-checkout .input-group.otp { border: none !important; background: transparent; gap: 10px; overflow: visible; justify-content: flex-start; }
@@ -323,7 +348,7 @@ body { margin: 0; background: var(--bg); }
   .cp-checkout .billing-group, .cp-checkout .apply-section { flex-direction: column; }
   .cp-checkout .billing-group { gap: 0; }
   .cp-checkout .apply-btn { max-width: none; }
-  .cp-checkout .input-group div { min-width: 76px; padding: 0 10px; }
+  .cp-checkout .cc-trigger { padding: 0 8px 0 10px; gap: 4px; font-size: 15px; }
   .cp-checkout .input-group.otp { gap: 8px; }
   .cp-checkout .product-name { font-size: 14px; overflow-wrap: anywhere; }
   .cp-checkout .total { font-size: 17px; }
