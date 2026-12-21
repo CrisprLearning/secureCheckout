@@ -126,7 +126,10 @@ export interface Billing {
 
 /** The logged-in candidate, as far as checkout needs to know them. */
 export interface Student {
+  /** The national number, without the country code. */
   mobile: string
+  /** The mobile's country code with its "+": "+91", "+971". */
+  countryCode: string
   name: string
   /** Address from their last purchase, used to pre-fill the billing form. */
   billing: Partial<Billing>

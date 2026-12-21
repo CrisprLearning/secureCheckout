@@ -99,6 +99,10 @@ body { margin: 0; background: var(--bg); }
   border-right: 1.5px solid var(--line); background: var(--brand-soft); color: var(--brand); font: inherit; font-weight: 700;
   font-size: 16px; cursor: pointer; outline: none; white-space: nowrap; transition: background .15s;
 }
+.cp-checkout .cc-fixed {
+  display: flex; align-items: center; gap: 6px; padding: 0 14px; border-right: 1.5px solid var(--line);
+  background: var(--brand-soft); color: var(--brand); font-weight: 700; font-size: 16px; white-space: nowrap;
+}
 .cp-checkout .cc-trigger:hover, .cp-checkout .cc-select.is-open .cc-trigger { background: #c9e5ea; }
 .cp-checkout .cc-trigger:focus-visible { box-shadow: inset 0 0 0 2px var(--teal); }
 .cp-checkout .cc-flag { font-size: 20px; line-height: 1; }
@@ -349,6 +353,7 @@ body { margin: 0; background: var(--bg); }
   .cp-checkout .billing-group { gap: 0; }
   .cp-checkout .apply-btn { max-width: none; }
   .cp-checkout .cc-trigger { padding: 0 8px 0 10px; gap: 4px; font-size: 15px; }
+  .cp-checkout .cc-fixed { padding: 0 10px; gap: 4px; font-size: 15px; }
   .cp-checkout .input-group.otp { gap: 8px; }
   .cp-checkout .product-name { font-size: 14px; overflow-wrap: anywhere; }
   .cp-checkout .total { font-size: 17px; }

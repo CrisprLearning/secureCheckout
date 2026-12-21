@@ -27,6 +27,12 @@ export const DEFAULT_COUNTRY = COUNTRIES[0]
 
 export const countryByCode = (code: string): Country => COUNTRIES.find((c) => c.code === code) ?? DEFAULT_COUNTRY
 
+/** "+971" from "971", "+971" or "", India's when there is none. */
+export const plusCode = (code: string) => {
+  const d = code.replace(/\D/g, '')
+  return d ? `+${d}` : DEFAULT_COUNTRY.code
+}
+
 /** What the login scripts take as countryCode: the digits without "+", "91". */
 export const dialDigits = (country: Country) => country.code.replace('+', '')
 

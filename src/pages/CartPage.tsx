@@ -35,6 +35,7 @@ import {
   setQuantity,
   withChargeLabels,
 } from '../lib/cart'
+import { COUNTRIES, countryByCode } from '../lib/countries'
 import { addressChars, digits, errorMessage, formatINR, isEmail, isPin, nameChars } from '../lib/format'
 import { districtsOf, loadPincodes, lookupPincode } from '../lib/pincodes'
 import type { PincodeData } from '../lib/pincodes'
@@ -429,6 +430,7 @@ export function CartPage() {
         discountCode,
         billing: Object.fromEntries(BILLING_FIELDS.map((f) => [f, billing[f].trim()])) as unknown as Billing,
         mobile: student.mobile,
+        countryCode: student.countryCode,
         inviteToken: inviteTokenFor(items),
       })
 
@@ -436,6 +438,7 @@ export function CartPage() {
         description: items.map((l) => l.title).join(', ').slice(0, 250),
         name: billing.fullname,
         mobile: student.mobile,
+        countryCode: student.countryCode,
         email: billing.email.trim(),
       })
 
@@ -524,9 +527,14 @@ export function CartPage() {
               </h2>
             </div>
             <div className="input-group">
-              <div>
-                🇮🇳 <b>+91</b>
-              </div>
+              <span className="cc-fixed">
+                {COUNTRIES.find((c) => c.code === student.countryCode) && (
+                  <span className="cc-flag" aria-hidden="true">
+                    {countryByCode(student.countryCode).flag}
+                  </span>
+                )}
+                <span className="cc-code">{student.countryCode}</span>
+              </span>
               <input type="tel" value={student.mobile} aria-label={t.login.mobilePlaceholder} disabled readOnly />
             </div>
           </div>

@@ -13,6 +13,7 @@
 
 import { API_BASE_URL, PORTAL_URL } from '../config'
 import { clearToken, getToken, setToken } from '../lib/auth'
+import { plusCode } from '../lib/countries'
 import { ApiError } from './types'
 import type { Billing, CartLine, CatalogItem, Invite, PaymentOrder, PaymentProof, Student, VerifiedCart } from './types'
 
@@ -83,6 +84,7 @@ export const api = {
       const name = clean(d.name)
       return {
         mobile: clean(d.mobile),
+        countryCode: plusCode(clean(d.countryCode)),
         // New accounts are given this placeholder name until the candidate fills in their own.
         name: name === 'Crisprite' ? '' : name,
         billing: {
@@ -122,7 +124,7 @@ export const api = {
     if (!token) throw new ApiError('server')
     setToken(token)
     // The login reply carries only the token; the profile comes from the session call.
-    return (await api.getSession()) ?? { mobile, name: '', billing: {} }
+    return (await api.getSession()) ?? { mobile, countryCode: plusCode(countryCode), name: '', billing: {} }
   },
 
   logout() {
@@ -200,13 +202,14 @@ export const api = {
   },
 
   /** Creates the order on the server, which computes the amount itself and opens a Razorpay order for it. */
-  async createOrder(req: { cart: CartLine[]; discountCode: string; billing: Billing; mobile: string; inviteToken?: string }): Promise<PaymentOrder> {
+  async createOrder(req: { cart: CartLine[]; discountCode: string; billing: Billing; mobile: string; countryCode: string; inviteToken?: string }): Promise<PaymentOrder> {
     const { fullname, ...address } = req.billing
     const res = await call('/user/checkout/process-purchase.php', {
       body: {
         cart: req.cart,
         discountCode: req.discountCode,
-        billingAddress: { mobile: req.mobile, name: fullname, ...address },
+        // The server checks the mobile against countryCode, and takes India's when it is left out.
+        billingAddress: { mobile: req.mobile, countryCode: req.countryCode, name: fullname, ...address },
         ...(req.inviteToken ? { inviteToken: req.inviteToken } : {}),
       },
     })

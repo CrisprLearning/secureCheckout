@@ -47,7 +47,7 @@ function loadScript(): Promise<void> {
 
 export async function openRazorpay(
   order: PaymentOrder,
-  info: { description: string; name?: string; mobile: string; email?: string },
+  info: { description: string; name?: string; mobile: string; countryCode: string; email?: string },
 ): Promise<PaymentResult> {
   await loadScript()
   return new Promise<PaymentResult>((resolve) => {
@@ -61,7 +61,7 @@ export async function openRazorpay(
       notes: { 'Crispr Order #': order.transactionId },
       name: t.brand,
       description: info.description,
-      prefill: { name: info.name, contact: `+91${info.mobile}`, email: info.email },
+      prefill: { name: info.name, contact: `${info.countryCode}${info.mobile}`, email: info.email },
       image: `${window.location.origin}/logo/crispr-logo.svg`,
       theme: { color: '#016375' },
       handler: (r: RazorpaySuccess) =>
